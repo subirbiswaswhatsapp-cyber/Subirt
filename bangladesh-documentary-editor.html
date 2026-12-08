@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>বাংলাদেশ ডকুমেন্টারি – মোশন গ্রাফিক্স এডিটর</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#070d0b;--bg2:#0d1814;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.09);--ink:#f1f7f3;--mut:#9bb0a5;--acc:#f4c542;--red:#f42a41;--grn:#00a36c;--grn2:#006a4e}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#0f3d2e 0,transparent 60%),radial-gradient(900px 500px at 100% 0,#3a0f18 0,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri","Nirmala UI",system-ui,sans-serif;min-height:100%}
+header{display:flex;align-items:center;gap:14px;padding:16px 18px;border-bottom:1px solid var(--line);backdrop-filter:blur(8px);background:rgba(7,13,11,.6)}
+.logo{width:42px;height:28px;background:var(--grn2);border-radius:6px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,163,108,.35);flex:none}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--red);display:block;margin-right:3px}
+header h1{margin:0;font-size:18px;font-weight:800;letter-spacing:.2px}
+header p{margin:3px 0 0;color:var(--mut);font-size:12px}
+main{display:grid;gap:16px;padding:16px;max-width:1240px;margin:auto}
+@media(min-width:900px){main{grid-template-columns:minmax(330px,470px) 1fr;align-items:start}#preview{position:sticky;top:12px}}
+#stagewrap{background:#000;border-radius:22px;overflow:hidden;display:flex;justify-content:center;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.03)}
+#stagewrap:fullscreen{border-radius:0;border:0;align-items:center;box-shadow:none}
+#stage{height:min(66vh,740px);aspect-ratio:9/16;width:auto;max-width:100%;display:block}
+#stagewrap:fullscreen #stage{height:100vh}
+#timeline{position:relative;display:flex;height:30px;margin-top:14px;border-radius:12px;overflow:hidden;background:#0a1410;cursor:pointer;border:1px solid var(--line)}
+#timeline .seg{height:100%;border-right:2px solid var(--bg);font-size:12px;font-weight:700;color:#e8fff6;display:flex;align-items:center;justify-content:center;opacity:.9}
+#playhead{position:absolute;top:0;bottom:0;width:3px;background:var(--acc);left:0;pointer-events:none;box-shadow:0 0 10px var(--acc)}
+#timebar{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:8px 4px 12px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+button,select,input,textarea{font:inherit}
+button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px 15px;border-radius:12px;cursor:pointer;transition:.15s;backdrop-filter:blur(4px)}
+button:hover{border-color:var(--grn);transform:translateY(-1px)}
+button.primary{background:linear-gradient(135deg,var(--grn),#008a5b);border-color:transparent;font-weight:700;box-shadow:0 6px 18px rgba(0,163,108,.3)}
+button.export{background:linear-gradient(135deg,#e02f45,#a31a2c);border-color:transparent;font-weight:700;box-shadow:0 6px 18px rgba(244,42,65,.3)}
+button.danger{background:#5a1620;border-color:#8a2433}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+#toast{min-height:22px;margin-top:10px;font-size:13px;color:var(--acc)}
+#panel{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));border:1px solid var(--line);border-radius:22px;overflow:hidden;backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 8px 0;border-bottom:1px solid var(--line);scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
+#tabs button{border:0;border-radius:12px 12px 0 0;background:transparent;color:var(--mut);padding:11px 16px;white-space:nowrap;font-weight:600;backdrop-filter:none}
+#tabs button:hover{transform:none;color:var(--ink)}
+#tabs button.on{color:var(--ink);background:rgba(244,197,66,.1);box-shadow:inset 0 -3px 0 var(--acc)}
+#tabbody{padding:16px}
+@media(min-width:900px){#tabbody{max-height:calc(100vh - 150px);overflow:auto}}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row label{color:var(--mut);font-size:13px;min-width:90px}
+.row .grow{flex:1;min-width:140px}
+input[type=text],input[type=number],textarea,select{background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%;outline:0}
+input:focus,textarea:focus,select:focus{border-color:var(--grn);box-shadow:0 0 0 3px rgba(0,163,108,.18)}
+input[type=number]{width:90px}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--acc)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--grn)}
+textarea{min-height:68px;resize:vertical}
+h3{margin:18px 0 8px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:4px;height:16px;border-radius:2px;background:var(--acc)}
+h3:first-child{margin-top:0}
+.small{font-size:12px;color:var(--mut);line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.slot{border:1px solid var(--line);border-radius:16px;padding:10px;background:rgba(0,0,0,.28)}
+.slot img,.slot canvas{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;display:block;background:#000}
+.slot .nm{font-size:13px;font-weight:700;margin:8px 0 6px}
+.slot input{margin-top:6px;font-size:12px;padding:7px 9px}
+.slot .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.slot .bt button,.slot .bt label.fbtn{padding:7px 10px;font-size:12px}
+label.fbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer;display:inline-block}
+label.fbtn input{display:none}
+.chip{display:inline-block;font-size:11px;padding:3px 9px;border-radius:99px;background:rgba(0,163,108,.18);color:#8ff0c6;font-weight:600}
+.chip.warn{background:rgba(244,197,66,.16);color:#ffd77a}
+.chip.bad{background:rgba(244,42,65,.18);color:#ff9aa8}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:7px 4px;text-align:left;vertical-align:top}
+.prog{height:14px;background:rgba(0,0,0,.4);border-radius:99px;overflow:hidden;border:1px solid var(--line);margin:12px 0}
+.prog>div{height:100%;width:0;background:linear-gradient(90deg,var(--grn),var(--acc));border-radius:99px}
+ul.chk{list-style:none;padding:0;margin:8px 0}
+ul.chk li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i></i></div>
+  <div><h1>বাংলাদেশ: ইতিহাস, উন্নয়ন ও আগামীর প্রত্যাশা</h1>
+  <p>TikTok ডকুমেন্টারি স্টুডিও · 1080×1920 · 30 FPS · ১ মিনিট ৪৫ সেকেন্ড</p></div>
+</header>
+
+<main>
+  <section id="preview">
+    <div id="stagewrap"><canvas id="stage"></canvas></div>
+    <div id="timeline" title="ক্লিক করে সিক করুন"><div id="playhead"></div></div>
+    <div id="timebar"><span id="timelabel">০:০০ / ১:৪৫</span><span id="scenelabel"></span></div>
+    <div class="controls">
+      <button id="btnPlay" class="primary">▶ Play</button>
+      <button id="btnStop">⏹ শুরুতে</button>
+      <button id="btnFull">⛶ Full Screen</button>
+      <button id="btnExport" class="export">🎬 MP4 এক্সপোর্ট</button>
+    </div>
+    <div id="toast" role="status"></div>
+  </section>
+
+  <section id="panel">
+    <nav id="tabs">
+      <button data-tab="scenes" class="on">🎞 দৃশ্য</button>
+      <button data-tab="text">✍️ লেখা</button>
+      <button data-tab="images">🖼 ছবি</button>
+      <button data-tab="audio">🎙 অডিও</button>
+      <button data-tab="anim">✨ অ্যানিমেশন</button>
+      <button data-tab="export">🎬 এক্সপোর্ট</button>
+    </nav>
+    <div id="tabbody"></div>
+  </section>
+</main>
+<script>
+'use strict';
+(() => {
+/* ================= কনফিগ ================= */
+const W = 1080, H = 1920, FPS = 30, TARGET = 105;
+const FONT = '"Noto Sans Bengali","Hind Siliguri","Kalpurush","Nirmala UI",sans-serif';
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+canvas.width = W; canvas.height = H;
+const $ = (s, r = document) => r.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); Object.assign(e, props); kids.forEach(k => e.append(k)); return e; };
+const BN = '০১২৩৪৫৬৭৮৯';
+const bn = n => String(n).replace(/\d/g, d => BN[d]);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const easeOut = x => 1 - Math.pow(1 - clamp(x), 3);
+const easeIO = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const fmt = t => { t = Math.max(0, Math.round(t)); return bn(Math.floor(t / 60)) + ':' + bn(String(t % 60).padStart(2, '0')); };
+
+/* ================= ছবির স্লট ================= */
+// [লেবেল, ইমোজি, hue, procedural?, portrait?]
+const SLOT_DEFS = {
+  flag: ['জাতীয় পতাকা', '🇧🇩', 150, true],
+  map: ['বাংলাদেশের মানচিত্র', '🗺️', 160, true],
+  nature: ['প্রকৃতি', '🌾', 130],
+  people: ['সাধারণ মানুষের জীবনযাত্রা', '👥', 30],
+  price: ['দ্রব্যমূল্য / বাজার', '🛒', 20],
+  jobs: ['কর্মসংস্থান', '💼', 210],
+  economy: ['অর্থনীতি', '📈', 45],
+  law: ['আইনশৃঙ্খলা', '⚖️', 260],
+  padma: ['পদ্মা সেতু', '🌉', 200],
+  metro: ['ঢাকা মেট্রোরেল', '🚇', 280],
+  tunnel: ['কর্ণফুলী টানেল', '🚧', 190],
+  power: ['বিদ্যুৎ ও অবকাঠামো', '⚡', 50],
+  digital: ['ডিজিটাল বাংলাদেশ', '📱', 220],
+  rural: ['গ্রামীণ বাংলাদেশ', '🛖', 100],
+  edu: ['শিক্ষা', '📚', 240],
+  health: ['স্বাস্থ্য', '🏥', 0],
+  ashrayan: ['আশ্রয়ণ প্রকল্প', '🏠', 170],
+  women: ['নারীর ক্ষমতায়ন', '👩', 320],
+  mujib: ['বঙ্গবন্ধু শেখ মুজিবুর রহমান', '', 140, false, true],
+  hasina: ['শেখ হাসিনা', '', 350, false, true],
+  history: ['২০২৪ গণ-অভ্যুত্থান', '📜', 15],
+  parliament: ['জাতীয় সংসদ (রাজনৈতিক ইতিহাস)', '🏛️', 20],
+  democracy: ['গণতন্ত্র', '🗳️', 230],
+  clean: ['দুর্নীতিমুক্ত প্রশাসন', '🧾', 180],
+  rights: ['মানবাধিকার', '🕊️', 200],
+  prosperity: ['অর্থনৈতিক সমৃদ্ধি', '🏭', 40],
+  safe: ['নিরাপদ বাংলাদেশ', '🛡️', 210],
+};
+const images = {}; // key -> {src: canvas|img, custom, credit}
+
+function roundRect(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+function makePlaceholder(key) {
+  const [label, emoji, hue, proc, portrait] = SLOT_DEFS[key];
+  const c = document.createElement('canvas'); c.width = c.height = 1200; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 1200, 1200);
+  gr.addColorStop(0, `hsl(${hue},45%,18%)`); gr.addColorStop(1, `hsl(${hue + 30},55%,32%)`);
+  g.fillStyle = gr; g.fillRect(0, 0, 1200, 1200);
+  g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 2;
+  for (let i = 0; i < 1200; i += 60) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 1200); g.moveTo(0, i); g.lineTo(1200, i); g.stroke(); }
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (proc && key === 'flag') {
+    // বাংলাদেশের জাতীয় পতাকা (সবুজ জমিনে লাল বৃত্ত)
+    const fw = 800, fh = 480, fx = 200, fy = 360;
+    g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 40; g.fillStyle = '#006a4e'; g.fillRect(fx, fy, fw, fh); g.shadowBlur = 0;
+    g.fillStyle = '#f42a41'; g.beginPath(); g.arc(fx + fw * 0.45, fy + fh / 2, fh * 0.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#cfd8d3'; g.fillRect(fx - 14, fy - 40, 14, fh + 380);
+  } else if (portrait) {
+    g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.arc(600, 470, 170, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(600, 900, 330, 260, 0, Math.PI, 0); g.fill();
+    g.fillStyle = '#fff'; g.font = `700 52px ${FONT}`; g.fillText('প্রকৃত ঐতিহাসিক ছবি যুক্ত করুন', 600, 1010);
+    g.font = `500 38px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.8)'; g.fillText(label, 600, 1090);
+  } else if (!proc) {
+    g.font = '360px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.fillText(emoji, 600, 470);
+    g.fillStyle = '#fff'; g.font = `800 78px ${FONT}`; g.fillText(label, 600, 860);
+    g.font = `500 38px ${FONT}`; g.fillStyle = 'rgba(255,255,255,.75)'; g.fillText('ছবি ট্যাব থেকে প্রকৃত ছবি যুক্ত করুন', 600, 960);
+  }
+  return c;
+}
+Object.keys(SLOT_DEFS).forEach(k => { images[k] = { src: makePlaceholder(k), custom: false, credit: '' }; });
+const getImg = k => (images[k] || images.nature).src;
+
+/* ================= মানচিত্র (চিত্রণমূলক, আনুমানিক সীমানা) ================= */
+const MAP_PTS = [[22, 2], [34, 6], [46, 8], [58, 6], [70, 12], [80, 10], [88, 18], [84, 30], [92, 42], [88, 52], [90, 64], [92, 76], [96, 92], [94, 100], [88, 94], [84, 84], [76, 80], [66, 86], [56, 90], [46, 88], [36, 84], [28, 78], [22, 70], [18, 60], [14, 50], [16, 40], [10, 32], [14, 22], [20, 14]];
+function mapPath(g, x, y, w, h) {
+  const pad = 40, mw = w - pad * 2, mh = h - pad * 2;
+  g.beginPath();
+  MAP_PTS.forEach(([px, py], i) => { const X = x + pad + px / 100 * mw, Y = y + pad + py / 100 * mh; i ? g.lineTo(X, Y) : g.moveTo(X, Y); });
+  g.closePath();
+  return { X: x + pad + 0.52 * mw, Y: y + pad + 0.5 * mh, mw, mh };
+}
+function drawMap(g, x, y, w, h, p, t) {
+  const gr = g.createLinearGradient(x, y, x + w, y + h); gr.addColorStop(0, '#0b2a20'); gr.addColorStop(1, '#0f3d2e');
+  g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1;
+  for (let i = 0; i < w; i += 40) { g.beginPath(); g.moveTo(x + i, y); g.lineTo(x + i, y + h); g.stroke(); }
+  for (let i = 0; i < h; i += 40) { g.beginPath(); g.moveTo(x, y + i); g.lineTo(x + w, y + i); g.stroke(); }
+  const c = mapPath(g, x, y, w, h);
+  const len = 4200 * (w / 840);
+  if (p > .45) { g.save(); g.globalAlpha = clamp((p - .45) * 2) * .85; const f = g.createLinearGradient(x, y, x, y + h); f.addColorStop(0, '#0a8a5f'); f.addColorStop(1, '#064d36'); g.fillStyle = f; g.fill(); g.restore(); }
+  g.save(); g.strokeStyle = '#f4c542'; g.lineWidth = 5; g.lineJoin = 'round'; g.shadowColor = '#f4c542'; g.shadowBlur = 18;
+  g.setLineDash([len * clamp(p * 1.6), len]); g.stroke(); g.restore();
+  if (p > .7) {
+    const a = clamp((p - .7) * 3), pulse = (t * 1.2) % 1;
+    g.save(); g.globalAlpha = a; g.fillStyle = '#f42a41'; g.beginPath(); g.arc(c.X, c.Y, 12, 0, 7); g.fill();
+    g.strokeStyle = '#f42a41'; g.lineWidth = 3; g.globalAlpha = a * (1 - pulse); g.beginPath(); g.arc(c.X, c.Y, 12 + pulse * 50, 0, 7); g.stroke();
+    g.globalAlpha = a; g.fillStyle = '#fff'; g.font = `700 34px ${FONT}`; g.textAlign = 'left'; g.fillText('ঢাকা', c.X + 24, c.Y + 10); g.restore();
+  }
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `500 22px ${FONT}`; g.textAlign = 'right'; g.fillText('চিত্রণমূলক মানচিত্র — সীমানা আনুমানিক', x + w - 18, y + h - 18);
+}
+
+/* ================= দৃশ্য ও কনটেন্ট ================= */
+const state = {
+  scenes: [
+    { name: 'বাংলাদেশের পরিচয়', tag: 'পরিচয়', dur: 12, hue: 155, note: '', voice: null, voiceName: '', cards: [
+      { title: 'বাংলাদেশ: ইতিহাস, উন্নয়ন ও আগামীর প্রত্যাশা', sub: 'নদীমাতৃক এক দেশ, কোটি মানুষের স্বপ্ন ও সংগ্রামের গল্প', img: 'flag', kind: 'img', w: 1.2 },
+      { title: 'আমাদের মানচিত্র', sub: 'প্রায় ১৭ কোটি মানুষের বসবাস এই ভূখণ্ডে', img: 'map', kind: 'map' },
+      { title: 'প্রকৃতি ও মানুষ', sub: 'সবুজ প্রকৃতি আর পরিশ্রমী মানুষের প্রতিদিনের জীবনযাত্রা', img: 'people', kind: 'img' }] },
+    { name: 'বর্তমান পরিস্থিতি', tag: 'বর্তমান', dur: 17, hue: 20, note: '', voice: null, voiceName: '', cards: [
+      { title: 'দ্রব্যমূল্য', sub: 'নিত্যপণ্যের দাম সাধারণ মানুষের বড় উদ্বেগ', img: 'price', kind: 'img' },
+      { title: 'কর্মসংস্থান', sub: 'তরুণদের জন্য কাজের সুযোগ তৈরি এখনো বড় চ্যালেঞ্জ', img: 'jobs', kind: 'img' },
+      { title: 'অর্থনীতি', sub: 'মূল্যস্ফীতি ও বৈদেশিক মুদ্রার চাপে অর্থনীতি', img: 'economy', kind: 'img' },
+      { title: 'আইনশৃঙ্খলা ও প্রত্যাশা', sub: 'নিরাপত্তা ও আইনের শাসন নিয়ে মানুষের প্রত্যাশা বাড়ছে', img: 'law', kind: 'img' }] },
+    { name: 'উন্নয়নের উল্লেখযোগ্য অর্জন', tag: 'উন্নয়ন', dur: 29, hue: 200, note: 'আওয়ামী লীগ সরকারের শাসনামলের প্রকল্প · ব্যয়, দুর্নীতির অভিযোগ ও ঋণ নিয়ে বিতর্কও আছে', voice: null, voiceName: '', cards: [
+      { title: 'পদ্মা সেতু', sub: '২০২২ সালে চালু; দৈর্ঘ্য ৬.১৫ কিলোমিটার; নিজস্ব অর্থায়নে নির্মিত', img: 'padma', kind: 'img' },
+      { title: 'ঢাকা মেট্রোরেল', sub: 'রাজধানীর প্রথম মেট্রোরেল চালু হয় ২০২২ সালের ডিসেম্বরে', img: 'metro', kind: 'img' },
+      { title: 'কর্ণফুলী টানেল', sub: '২০২৩ সালে চালু; দক্ষিণ এশিয়ার প্রথম নদীর তলদেশের সড়ক টানেল', img: 'tunnel', kind: 'img' },
+      { title: 'বিদ্যুৎ খাতের সম্প্রসারণ', sub: 'সংযোগ ও উৎপাদন সক্ষমতা বেড়েছে; তবে ব্যয় ও জ্বালানি সংকট নিয়ে সমালোচনা রয়েছে', img: 'power', kind: 'img' },
+      { title: 'ডিজিটাল বাংলাদেশ', sub: 'ইন্টারনেট, মোবাইল ব্যাংকিং ও অনলাইন সেবার বিস্তার', img: 'digital', kind: 'img' },
+      { title: 'গ্রামীণ অবকাঠামো', sub: 'সড়ক, সেতু ও গ্রামীণ যোগাযোগের উন্নয়ন', img: 'rural', kind: 'img' },
+      { title: 'শিক্ষা ও স্বাস্থ্যসেবা', sub: 'বিনামূল্যে পাঠ্যবই বিতরণ ও কমিউনিটি ক্লিনিক', img: 'edu', kind: 'img' },
+      { title: 'আশ্রয়ণ প্রকল্প', sub: 'ভূমিহীন ও গৃহহীন পরিবারের জন্য আবাসন উদ্যোগ', img: 'ashrayan', kind: 'img' },
+      { title: 'নারীর ক্ষমতায়ন', sub: 'শিক্ষা, কর্মসংস্থান ও রাজনীতিতে নারীর অংশগ্রহণ বেড়েছে', img: 'women', kind: 'img' }] },
+    { name: 'রাজনৈতিক ইতিহাস', tag: 'ইতিহাস', dur: 16, hue: 350, note: '', voice: null, voiceName: '', cards: [
+      { title: '১৯৭১: স্বাধীনতা', sub: '৭ মার্চের ভাষণ, মুক্তিযুদ্ধ ও ১৬ ডিসেম্বরের বিজয়ে বঙ্গবন্ধু শেখ মুজিবুর রহমানের নেতৃত্ব', img: 'mujib', kind: 'img' },
+      { title: '১৯৭৫ ও পরবর্তী সময়', sub: '১৫ আগস্ট ১৯৭৫-এ বঙ্গবন্ধু নিহত হন; এরপর দীর্ঘ সামরিক শাসন ও বহুদলীয় রাজনীতির ফেরা', img: 'parliament', kind: 'img' },
+      { title: 'শেখ হাসিনার শাসনামল', sub: '১৯৯৬–২০০১ ও ২০০৯–২০২৪; উন্নয়নের পাশাপাশি গণতন্ত্র ও মানবাধিকার নিয়ে সমালোচনা', img: 'hasina', kind: 'img' },
+      { title: '২০২৪: গণ-অভ্যুত্থান', sub: 'জুলাই–আগস্টের আন্দোলনে বহু মানুষ নিহত হন; ৫ আগস্ট সরকারের পতন ও অন্তর্বর্তী সরকার গঠন', img: 'history', kind: 'img' }] },
+    { name: 'ভবিষ্যতের বাংলাদেশ', tag: 'আগামী', dur: 16, hue: 260, note: '', voice: null, voiceName: '', cards: [
+      { title: 'গণতন্ত্র', sub: 'অবাধ ও সুষ্ঠু নির্বাচন, মুক্ত মতপ্রকাশ', img: 'democracy', kind: 'img' },
+      { title: 'কর্মসংস্থান', sub: 'তরুণদের জন্য মর্যাদাপূর্ণ কাজ', img: 'jobs', kind: 'img' },
+      { title: 'দুর্নীতিমুক্ত প্রশাসন', sub: 'স্বচ্ছতা ও জবাবদিহি সবার জন্য সমান', img: 'clean', kind: 'img' },
+      { title: 'মানবাধিকার', sub: 'প্রতিটি নাগরিকের অধিকার ও মর্যাদার সুরক্ষা', img: 'rights', kind: 'img' },
+      { title: 'অর্থনৈতিক সমৃদ্ধি', sub: 'সবার জন্য টেকসই ও অন্তর্ভুক্তিমূলক প্রবৃদ্ধি', img: 'prosperity', kind: 'img' },
+      { title: 'নিরাপদ বাংলাদেশ', sub: 'ভয়হীন, নিরাপদ ও শান্তিপূর্ণ সমাজ', img: 'safe', kind: 'img' }] },
+    { name: 'সিনেমাটিক সমাপ্তি', tag: 'সমাপ্তি', dur: 15, hue: 150, note: '', voice: null, voiceName: '', cards: [
+      { title: 'বাংলাদেশ সবার।', sub: 'দেশের উন্নয়ন, মানুষের অধিকার ও গণতন্ত্র প্রতিষ্ঠাই হোক আমাদের আগামীর অঙ্গীকার।', img: 'map', kind: 'map', w: 1.5 },
+      { title: 'বাংলাদেশ চিরজীবী হোক।', sub: '', img: 'flag', kind: 'img', w: 1, big: true },
+      { title: 'সর্বশেষে ফলো করুন', sub: 'ভিডিওটি ভালো লাগলে ফলো ও শেয়ার করুন', img: 'flag', kind: 'follow', w: 1.9 }] },
+  ],
+  social: { tiktok: '@subirbiswasbd', instagram: '@subirbiswasbd', blog: 'subirbiswasbd.blogspot.com' },
+  total: 105,
+  anim: { zoom: 1, parallax: 1, particles: 1, light: 1, subs: true, guides: false, fit: false, musicVol: 0.35, voiceVol: 1, musicOn: true },
+  music: null, musicName: '',
+};
+
+function layout() {
+  let s = 0;
+  state.scenes.forEach(sc => {
+    sc.start = s; s += sc.dur;
+    const sw = sc.cards.reduce((a, c) => a + (c.w || 1), 0); let cs = sc.start;
+    sc.cards.forEach(c => { c.d = sc.dur * (c.w || 1) / sw; c.start = cs; cs += c.d; });
+  });
+  state.total = s;
+}
+function locate(t) {
+  let si = state.scenes.findIndex(sc => t < sc.start + sc.dur); if (si < 0) si = state.scenes.length - 1;
+  const sc = state.scenes[si];
+  let ci = sc.cards.findIndex(c => t < c.start + c.d); if (ci < 0) ci = sc.cards.length - 1;
+  const c = sc.cards[ci]; const lt = clamp(t - c.start, 0, c.d);
+  return { si, sc, ci, c, lt, prog: lt / c.d };
+}
+
+/* ================= রেন্ডারার ================= */
+const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+const PARTS = Array.from({ length: 120 }, () => ({ x: rnd() * W, y: rnd() * H, r: 1.5 + rnd() * 4, sp: 15 + rnd() * 50, ph: rnd() * 6.28 }));
+
+function cover(g, im, x, y, w, h, sc, px, py, fit) {
+  const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height; if (!iw || !ih) return;
+  const base = fit ? Math.min(w / iw, h / ih) : Math.max(w / iw, h / ih), s = base * sc;
+  const dw = iw * s, dh = ih * s;
+  g.drawImage(im, x + (w - dw) / 2 + px, y + (h - dh) / 2 + py, dw, dh);
+}
+function wrap(g, text, maxW, font) {
+  g.font = font; const words = text.split(' '); const lines = []; let cur = '';
+  words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+  if (cur) lines.push(cur); return lines;
+}
+function drawBG(g, L, t) {
+  const A = state.anim, h = L.sc.hue;
+  const gr = g.createLinearGradient(0, 0, W * .4, H); gr.addColorStop(0, `hsl(${h},50%,9%)`); gr.addColorStop(1, `hsl(${h + 25},55%,17%)`);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  if (L.c.kind === 'img') {
+    g.save(); g.globalAlpha = .28; const sc = 1.35 + .05 * Math.sin(t * .4);
+    cover(g, getImg(L.c.img), 0, 0, W, H, sc, Math.sin(t * .35) * 50 * A.parallax, Math.cos(t * .3) * 40 * A.parallax, false); g.restore();
+    const ov = g.createLinearGradient(0, 0, 0, H); ov.addColorStop(0, 'rgba(5,10,8,.55)'); ov.addColorStop(.5, 'rgba(5,10,8,.8)'); ov.addColorStop(1, 'rgba(5,10,8,.92)');
+    g.fillStyle = ov; g.fillRect(0, 0, W, H);
+  }
+  if (A.light > 0) {
+    g.save(); g.globalCompositeOperation = 'lighter';
+    [[.25, .2, 520, 'rgba(244,197,66,'], [.75, .55, 600, 'rgba(0,163,108,']].forEach(([fx, fy, r, col], i) => {
+      const x = W * fx + Math.sin(t * .5 + i * 2) * 120, y = H * fy + Math.cos(t * .4 + i) * 160;
+      const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col + (.22 * A.light) + ')'); rg.addColorStop(1, col + '0)'); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    }); g.restore();
+  }
+}
+function drawParticles(g, t) {
+  const n = Math.round(PARTS.length * clamp(state.anim.particles, 0, 1.5)); g.save();
+  for (let i = 0; i < Math.min(n, PARTS.length); i++) {
+    const p = PARTS[i]; const y = ((p.y - t * p.sp) % (H + 40) + H + 40) % (H + 40) - 20; const x = p.x + Math.sin(t * .6 + p.ph) * 24;
+    g.globalAlpha = .25 + .5 * (.5 + .5 * Math.sin(t * 2 + p.ph)); g.fillStyle = i % 3 ? '#fff6d6' : '#f4c542';
+    g.beginPath(); g.arc(x, y, p.r, 0, 7); g.fill();
+  }
+  g.restore();
+}
+const FR = { x: 60, y: 240, w: 840, h: 720 };
+function drawMedia(g, L, t) {
+  const A = state.anim, c = L.c, lt = L.lt, cd = c.d;
+  const inA = easeOut(lt / .5), outA = clamp((cd - lt) / .35); const alpha = Math.min(inA, easeIO(outA));
+  const sIn = .9 + .1 * easeOut(lt / .8);
+  g.save(); g.globalAlpha = alpha;
+  const cx = FR.x + FR.w / 2, cy = FR.y + FR.h / 2;
+  g.translate(cx, cy); g.scale(sIn, sIn); g.rotate((1 - easeOut(lt / .8)) * .02); g.translate(-cx, -cy);
+  g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 50; g.shadowOffsetY = 20; roundRect(g, FR.x, FR.y, FR.w, FR.h, 36); g.fillStyle = '#000'; g.fill(); g.shadowColor = 'transparent';
+  g.save(); roundRect(g, FR.x, FR.y, FR.w, FR.h, 36); g.clip();
+  if (c.kind === 'map') drawMap(g, FR.x, FR.y, FR.w, FR.h, easeIO(L.prog * 1.4), t);
+  else {
+    const im = getImg(c.img);
+    if (A.fit) { g.fillStyle = '#0a1411'; g.fillRect(FR.x, FR.y, FR.w, FR.h); g.globalAlpha = alpha * .35; cover(g, im, FR.x, FR.y, FR.w, FR.h, 1.2, 0, 0, false); g.globalAlpha = alpha; }
+    const z = 1.04 + .16 * A.zoom * easeIO(L.prog), dir = L.ci % 2 ? -1 : 1;
+    cover(g, im, FR.x, FR.y, FR.w, FR.h, A.fit ? 1 + .06 * A.zoom * L.prog : z, dir * (L.prog - .5) * 60 * A.parallax, (.5 - L.prog) * 30 * A.parallax, A.fit);
+    // depth: foreground vignette
+    const vg = g.createRadialGradient(cx, cy, 200, cx, cy, 560); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.5)'); g.fillStyle = vg; g.fillRect(FR.x, FR.y, FR.w, FR.h);
+    const cr = images[c.img] && images[c.img].credit;
+    if (cr) {
+      g.font = `500 21px ${FONT}`; let txt = cr; const maxT = FR.w - 76;
+      while (g.measureText(txt).width > maxT && txt.length > 8) txt = txt.slice(0, -2);
+      if (txt !== cr) txt += '…';
+      const pw = g.measureText(txt).width + 44, ph = 38, px = FR.x + 16, py = FR.y + FR.h - ph - 16;
+      g.fillStyle = 'rgba(0,0,0,.62)'; roundRect(g, px, py, pw, ph, 19); g.fill();
+      g.fillStyle = '#f4c542'; g.beginPath(); g.arc(px + 18, py + ph / 2, 5, 0, 7); g.fill();
+      g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, px + 32, py + ph / 2 + 1); g.textBaseline = 'alphabetic';
+    }
+  }
+  if (A.light > 0) { // আলোর স্বীপ
+    const sp = ((t * .25) % 1) * (FR.w + 600) - 300; const lg = g.createLinearGradient(FR.x + sp - 120, 0, FR.x + sp + 120, 0);
+    lg.addColorStop(0, 'rgba(255,255,255,0)'); lg.addColorStop(.5, `rgba(255,255,255,${.16 * A.light})`); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.save(); g.translate(FR.x + FR.w / 2, FR.y + FR.h / 2); g.rotate(.35); g.translate(-(FR.x + FR.w / 2), -(FR.y + FR.h / 2));
+    g.fillStyle = lg; g.fillRect(FR.x - 300, FR.y - 400, FR.w + 600, FR.h + 800); g.restore();
+  }
+  g.restore();
+  const bg = g.createLinearGradient(FR.x, FR.y, FR.x + FR.w, FR.y + FR.h); bg.addColorStop(0, '#f4c542'); bg.addColorStop(1, '#00a36c');
+  g.lineWidth = 5; g.strokeStyle = bg; roundRect(g, FR.x, FR.y, FR.w, FR.h, 36); g.stroke();
+  g.restore();
+}
+function drawText(g, L, t) {
+  const A = state.anim, c = L.c, lt = L.lt, outA = easeIO(clamp((c.d - lt) / .35));
+  const cx = 480, maxW = 840; g.save(); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 14; g.shadowOffsetY = 3;
+  const tSize = c.big ? 92 : (c.title.length > 24 ? 56 : 66);
+  const tl = wrap(g, c.title, maxW, `800 ${tSize}px ${FONT}`);
+  let y = c.big ? 1180 : 1098;
+  // অ্যাকসেন্ট লাইন
+  const lw = 220 * easeOut((lt - .1) / .6); g.globalAlpha = outA; g.fillStyle = '#f4c542'; g.shadowBlur = 0; g.fillRect(cx - lw / 2, y - tSize - 22, lw, 6); g.shadowBlur = 14;
+  tl.forEach((ln, i) => {
+    const p = easeOut((lt - .2 - i * .14) / .55); g.globalAlpha = p * outA; g.fillStyle = c.big ? '#f4c542' : '#fff';
+    g.font = `800 ${tSize}px ${FONT}`; g.fillText(ln, cx, y + (1 - p) * 46); y += tSize * 1.25;
+  });
+  if (A.subs && c.sub) {
+    y += 22; const sl = wrap(g, c.sub, maxW, `500 42px ${FONT}`);
+    sl.forEach((ln, i) => { const p = easeOut((lt - .55 - i * .14) / .55); g.globalAlpha = p * outA; g.fillStyle = '#eaf3ee'; g.font = `500 42px ${FONT}`; g.fillText(ln, cx, y + (1 - p) * 36); y += 64; });
+  }
+  if (L.sc.note) {
+    const nl = wrap(g, L.sc.note, maxW, `500 28px ${FONT}`); let ny = 1420 - (nl.length - 1) * 38;
+    g.globalAlpha = easeOut((lt - .8) / .6) * outA; g.fillStyle = '#ffd77a'; g.font = `500 28px ${FONT}`; nl.forEach(ln => { g.fillText(ln, cx, ny); ny += 38; });
+  }
+  g.restore();
+}
+function drawChrome(g, L, t) {
+  g.save(); g.textBaseline = 'middle';
+  // লোয়ার থার্ড / দৃশ্য ট্যাগ
+  const tag = `দৃশ্য ${bn(String(L.si + 1).padStart(2, '0'))} · ${L.sc.tag}`; g.font = `700 32px ${FONT}`; const tw = g.measureText(tag).width + 70;
+  const ent = easeOut(L.lt / .6 + (L.ci === 0 ? 0 : 1)); const x0 = 60 - (1 - ent) * 400;
+  g.fillStyle = 'rgba(0,0,0,.55)'; roundRect(g, x0, 150, tw, 62, 31); g.fill(); g.fillStyle = '#f42a41'; g.beginPath(); g.arc(x0 + 32, 181, 9, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(tag, x0 + 52, 183);
+  const cnt = `${bn(L.ci + 1)}/${bn(L.sc.cards.length)}`; g.textAlign = 'right'; g.fillStyle = '#f4c542'; g.font = `700 30px ${FONT}`; g.fillText(cnt, 900, 183);
+  // টাইমলাইন গ্রাফিক
+  const tx = 60, tw2 = 840, ty = 1510; let sx = tx;
+  state.scenes.forEach((sc, i) => {
+    const sw = tw2 * sc.dur / state.total - 6; const fill = clamp((t - sc.start) / sc.dur);
+    g.fillStyle = 'rgba(255,255,255,.18)'; roundRect(g, sx, ty, sw, 10, 5); g.fill();
+    if (fill > 0) { g.fillStyle = i === L.si ? '#f4c542' : '#00a36c'; roundRect(g, sx, ty, Math.max(10, sw * fill), 10, 5); g.fill(); }
+    g.fillStyle = i === L.si ? '#fff' : 'rgba(255,255,255,.45)'; g.font = `600 20px ${FONT}`; g.textAlign = 'left'; g.fillText(bn(i + 1), sx + 2, ty + 32);
+    sx += sw + 6;
+  });
+  g.restore();
+}
+
+/* ================= সোশ্যাল লোগো (অফিশিয়াল গ্লিফ পাথ) ================= */
+const TT_PATH = new Path2D('M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z');
+const IG_PATH = new Path2D('M224.1 141c-63.6 0-114.9 51.3-114.9 114.9s51.3 114.9 114.9 114.9S339 319.5 339 255.9 287.7 141 224.1 141zm0 189.6c-41.1 0-74.7-33.5-74.7-74.7s33.5-74.7 74.7-74.7 74.7 33.5 74.7 74.7-33.6 74.7-74.7 74.7zm146.4-194.3c0 14.9-12 26.8-26.8 26.8-14.9 0-26.8-12-26.8-26.8s12-26.8 26.8-26.8 26.8 12 26.8 26.8zm76.1 27.2c-1.7-35.9-9.9-67.7-36.2-93.9-26.2-26.2-58-34.4-93.9-36.2-37-2.1-147.9-2.1-184.9 0-35.8 1.7-67.6 9.9-93.9 36.1s-34.4 58-36.2 93.9c-2.1 37-2.1 147.9 0 184.9 1.7 35.9 9.9 67.7 36.2 93.9s58 34.4 93.9 36.2c37 2.1 147.9 2.1 184.9 0 35.9-1.7 67.7-9.9 93.9-36.2 26.2-26.2 34.4-58 36.2-93.9 2.1-37 2.1-147.8 0-184.8zM398.8 388c-7.8 19.6-22.9 34.7-42.6 42.6-29.5 11.7-99.5 9-132.1 9s-102.7 2.6-132.1-9c-19.6-7.8-34.7-22.9-42.6-42.6-11.7-29.5-9-99.5-9-132.1s-2.6-102.7 9-132.1c7.8-19.6 22.9-34.7 42.6-42.6 29.5-11.7 99.5-9 132.1-9s102.7-2.6 132.1 9c19.6 7.8 34.7 22.9 42.6 42.6 11.7 29.5 9 99.5 9 132.1s2.7 102.7-9 132.1z');
+function iconTikTok(g, x, y, s) {
+  g.save(); g.fillStyle = '#000'; roundRect(g, x, y, s, s, s * .24); g.fill();
+  g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 3; g.stroke();
+  const k = s * .58 / 24, ox = x + (s - 24 * k) / 2, oy = y + (s - 24 * k) / 2, d = s * .028;
+  [['#25F4EE', -d, -d], ['#FE2C55', d, d], ['#ffffff', 0, 0]].forEach(([c, dx, dy]) => { g.save(); g.translate(ox + dx, oy + dy); g.scale(k, k); g.fillStyle = c; g.fill(TT_PATH); g.restore(); });
+  g.restore();
+}
+function iconInstagram(g, x, y, s) {
+  g.save(); const gr = g.createLinearGradient(x, y + s, x + s, y);
+  [[0, '#feda75'], [.25, '#fa7e1e'], [.5, '#d62976'], [.75, '#962fbf'], [1, '#4f5bd5']].forEach(([o, c]) => gr.addColorStop(o, c));
+  g.fillStyle = gr; roundRect(g, x, y, s, s, s * .24); g.fill();
+  const k = s * .66 / 512, ox = x + (s - 448 * k) / 2, oy = y + (s - 512 * k) / 2;
+  g.translate(ox, oy); g.scale(k, k); g.fillStyle = '#fff'; g.fill(IG_PATH); g.restore();
+}
+function iconBlog(g, x, y, s) { // ব্লগ/ওয়েবসাইট আইকন
+  g.save(); const gr = g.createLinearGradient(x, y, x + s, y + s); gr.addColorStop(0, '#ff8a00'); gr.addColorStop(1, '#e65100');
+  g.fillStyle = gr; roundRect(g, x, y, s, s, s * .24); g.fill();
+  const cx = x + s / 2, cy = y + s / 2, r = s * .28; g.strokeStyle = '#fff'; g.lineWidth = s * .045; g.lineCap = 'round';
+  g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke(); g.beginPath(); g.ellipse(cx, cy, r * .42, r, 0, 0, 7); g.stroke();
+  g.beginPath(); g.moveTo(cx - r, cy); g.lineTo(cx + r, cy); g.moveTo(cx, cy - r); g.lineTo(cx, cy + r); g.stroke(); g.restore();
+}
+function drawFollow(g, L, t) {
+  const c = L.c, lt = L.lt, outA = easeIO(clamp((c.d - lt) / .35)), cx = 480, S = state.social;
+  g.save(); g.textBaseline = 'alphabetic'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 12; g.shadowOffsetY = 3;
+  let p = easeOut((lt - .1) / .5); g.globalAlpha = p * outA; g.textAlign = 'center'; g.fillStyle = '#f4c542'; g.font = `800 76px ${FONT}`; g.fillText(c.title, cx, 340 + (1 - p) * 40);
+  if (c.sub) { p = easeOut((lt - .3) / .5); g.globalAlpha = p * outA; g.fillStyle = '#eaf3ee'; g.font = `500 38px ${FONT}`; g.fillText(c.sub, cx, 410 + (1 - p) * 30); }
+  g.shadowBlur = 0; g.shadowOffsetY = 0;
+  const rows = [['TikTok', S.tiktok, iconTikTok], ['Instagram', S.instagram, iconInstagram], ['ব্লগ ওয়েবসাইট', S.blog, iconBlog]];
+  rows.forEach(([label, val, icon], i) => {
+    const pr = easeOut((lt - .5 - i * .35) / .6); if (pr <= 0) return;
+    const y = 520 + i * 300 + (1 - pr) * 70, h = 250, x = 60, w = 840;
+    g.globalAlpha = pr * outA; g.fillStyle = 'rgba(255,255,255,.08)'; roundRect(g, x, y, w, h, 40); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 2; g.stroke();
+    icon(g, x + 40, y + 45, 160);
+    g.textAlign = 'left'; g.fillStyle = '#9bb0a5'; g.font = `600 38px ${FONT}`; g.fillText(label, x + 240, y + 100);
+    let fs = 54; const maxW = w - 240 - 30; g.font = `800 ${fs}px ${FONT}`; while (g.measureText(val).width > maxW && fs > 24) { fs -= 2; g.font = `800 ${fs}px ${FONT}`; }
+    g.fillStyle = '#fff'; g.fillText(val, x + 240, y + 100 + 30 + fs);
+  });
+  g.restore();
+}
+function drawGuides(g) {
+  g.save(); g.fillStyle = 'rgba(255,0,60,.22)'; g.fillRect(920, 880, 160, 760); g.fillRect(0, 1560, W, 360); g.fillRect(0, 0, W, 140);
+  g.fillStyle = '#fff'; g.font = `600 26px ${FONT}`; g.fillText('TikTok বাটন', 930, 870); g.fillText('ক্যাপশন / ইউজারনেম এলাকা', 60, 1600); g.restore();
+}
+function draw(t) {
+  t = clamp(t, 0, state.total - 0.001); const L = locate(t); ctx.clearRect(0, 0, W, H);
+  drawBG(ctx, L, t); drawParticles(ctx, t);
+  if (L.c.kind === 'follow') drawFollow(ctx, L, t); else { drawMedia(ctx, L, t); drawText(ctx, L, t); }
+  drawChrome(ctx, L, t);
+  if (state.anim.guides && !exporting) drawGuides(ctx);
+}
+
+/* ================= অডিও ও প্লেব্যাক ================= */
+let actx = null, sources = [], playing = false, startAt = 0, curT = 0, raf = 0, exporting = false, exportDest = null, onEnd = null, lastUI = 0;
+const ensureCtx = () => (actx ||= new (window.AudioContext || window.webkitAudioContext)());
+async function decode(file) { const ab = await file.arrayBuffer(); return ensureCtx().decodeAudioData(ab); }
+function stopAudio() { sources.forEach(s => { try { s.stop(); } catch (e) { } try { s.disconnect(); } catch (e) { } }); sources = []; }
+function scheduleAudio(dest, from) {
+  const now = actx.currentTime, A = state.anim;
+  state.scenes.forEach(sc => {
+    if (!sc.voice) return; const end = sc.start + sc.voice.duration; if (end <= from) return;
+    const s = actx.createBufferSource(); s.buffer = sc.voice; const g = actx.createGain(); g.gain.value = A.voiceVol; s.connect(g); g.connect(dest);
+    s.start(now + Math.max(0, sc.start - from), Math.max(0, from - sc.start)); sources.push(s);
+  });
+  if (state.music && A.musicOn) {
+    const s = actx.createBufferSource(); s.buffer = state.music; s.loop = true; const g = actx.createGain();
+    g.gain.setValueAtTime(A.musicVol, now); const tEnd = now + (state.total - from); g.gain.setValueAtTime(A.musicVol, Math.max(now, tEnd - 3)); g.gain.linearRampToValueAtTime(0, tEnd);
+    s.connect(g); g.connect(dest); s.start(now, from % state.music.duration); sources.push(s);
+  }
+}
+async function play() {
+  if (playing) return; ensureCtx(); await actx.resume();
+  if (curT >= state.total - .05) curT = 0;
+  scheduleAudio(exportDest || actx.destination, curT); startAt = actx.currentTime - curT; playing = true; setPlayBtn();
+  const loop = () => {
+    if (!playing) return; let t = actx.currentTime - startAt;
+    if (t >= state.total) { curT = state.total; draw(state.total - .001); finish(); return; }
+    curT = t; draw(t); const n = performance.now(); if (n - lastUI > 100) { updateUI(); lastUI = n; } raf = requestAnimationFrame(loop);
+  };
+  raf = requestAnimationFrame(loop);
+}
+function finish() { playing = false; cancelAnimationFrame(raf); stopAudio(); setPlayBtn(); updateUI(); if (onEnd) { const f = onEnd; onEnd = null; setTimeout(f, 500); } }
+function pause() { if (!playing) return; playing = false; cancelAnimationFrame(raf); stopAudio(); setPlayBtn(); }
+async function seek(t) { const was = playing && !exporting; pause(); curT = clamp(t, 0, state.total - .001); draw(curT); updateUI(); if (was) play(); }
+
+/* ================= UI ================= */
+const toast = m => { $('#toast').textContent = m || ''; };
+function setPlayBtn() { $('#btnPlay').textContent = playing ? '⏸ Pause' : '▶ Play'; }
+function buildTimeline() {
+  const tl = $('#timeline'); [...tl.querySelectorAll('.seg')].forEach(s => s.remove());
+  state.scenes.forEach((sc, i) => { const d = el('div', { className: 'seg', textContent: bn(i + 1) }); d.style.flex = sc.dur; d.style.background = `hsl(${sc.hue},45%,28%)`; d.title = sc.name; tl.insertBefore(d, $('#playhead')); });
+}
+function updateUI() {
+  $('#timelabel').textContent = `${fmt(curT)} / ${fmt(state.total)}`;
+  $('#playhead').style.left = (curT / state.total * 100) + '%';
+  const L = locate(curT); $('#scenelabel').textContent = `দৃশ্য ${bn(L.si + 1)} — ${L.sc.name}`;
+}
+$('#timeline').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * state.total); });
+$('#btnPlay').onclick = () => playing ? pause() : play();
+$('#btnStop').onclick = () => seek(0);
+$('#btnFull').onclick = () => { const w = $('#stagewrap'); (w.requestFullscreen || w.webkitRequestFullscreen || (() => { })).call(w); };
+
+$('#btnExport').onclick = () => { const b = document.querySelector('#tabs button[data-tab="export"]'); b.click(); $('#panel').scrollIntoView({ behavior: 'smooth' }); };
+function refresh() { layout(); buildTimeline(); curT = clamp(curT, 0, state.total - .001); draw(curT); updateUI(); }
+let curTab = 'scenes', textScene = 0;
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { curTab = b.dataset.tab; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); renderTab(); });
+function renderTab() { const body = $('#tabbody'); body.replaceChildren(); ({ scenes: tabScenes, text: tabText, images: tabImages, audio: tabAudio, anim: tabAnim, export: tabExport })[curTab](body); }
+
+function tabScenes(b) {
+  b.append(el('h3', { textContent: 'দৃশ্য ও সময়কাল' }), el('p', { className: 'small', textContent: 'প্রতিটি দৃশ্যের সময় (সেকেন্ড) বদলান। মোট ১০৫ সেকেন্ড হলে ঠিক ১ মিনিট ৪৫ সেকেন্ডের ভিডিও হবে।' }));
+  state.scenes.forEach((sc, i) => {
+    const num = el('input', { type: 'number', min: 3, max: 90, step: 1, value: sc.dur });
+    num.onchange = () => { sc.dur = clamp(+num.value || 10, 3, 90); refresh(); renderTab(); };
+    const go = el('button', { textContent: 'দেখুন' }); go.onclick = () => seek(sc.start + .1);
+    b.append(el('div', { className: 'row' }, el('label', { textContent: `${bn(i + 1)}. ${sc.name}` }), el('span', { className: 'small', textContent: `${fmt(sc.start)}–${fmt(sc.start + sc.dur)}` }), num, el('span', { className: 'small', textContent: 'সেকেন্ড' }), go));
+  });
+  const tot = Math.round(state.total); b.append(el('div', { className: 'row' }, el('b', { textContent: `মোট: ${bn(tot)} সেকেন্ড ` }), el('span', { className: 'chip ' + (tot === TARGET ? '' : 'warn'), textContent: tot === TARGET ? '✔ ১ মিনিট ৪৫ সেকেন্ড' : '⚠ ১০৫ সেকেন্ড নয়' })));
+}
+function tabText(b) {
+  const sel = el('select'); state.scenes.forEach((sc, i) => sel.append(el('option', { value: i, textContent: `${bn(i + 1)}. ${sc.name}`, selected: i === textScene })));
+  sel.onchange = () => { textScene = +sel.value; renderTab(); }; const sc = state.scenes[textScene];
+  b.append(el('h3', { textContent: 'বাংলা লেখা সম্পাদনা' }), sel, el('h3', { textContent: 'সোশ্যাল মিডিয়া (শেষ কার্ডে দেখাবে)' }));
+  const nm = el('input', { type: 'text', value: sc.name }); nm.oninput = () => { sc.name = nm.value; buildTimeline(); updateUI(); };
+  const tg = el('input', { type: 'text', value: sc.tag }); tg.oninput = () => { sc.tag = tg.value; draw(curT); };
+  const nt = el('textarea', { value: sc.note }); nt.oninput = () => { sc.note = nt.value; draw(curT); };
+  b.append(el('div', { className: 'row' }, el('label', { textContent: 'দৃশ্যের নাম' }), el('div', { className: 'grow' }, nm)), el('div', { className: 'row' }, el('label', { textContent: 'ট্যাগ' }), el('div', { className: 'grow' }, tg)), el('div', { className: 'row' }, el('label', { textContent: 'নোট' }), el('div', { className: 'grow' }, nt)));
+  [['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['blog', 'ব্লগ লিংক']].forEach(([k, l]) => {
+    const inp = el('input', { type: 'text', value: state.social[k] }); inp.oninput = () => { state.social[k] = inp.value; const f = state.scenes.flatMap(s => s.cards).find(c => c.kind === 'follow'); if (f) seek(f.start + 3); };
+    b.append(el('div', { className: 'row' }, el('label', { textContent: l }), el('div', { className: 'grow' }, inp)));
+  });
+  b.append(el('h3', { textContent: 'কার্ডসমূহ' }));
+  sc.cards.forEach((c, i) => {
+    const ti = el('input', { type: 'text', value: c.title }); ti.oninput = () => { c.title = ti.value; seek(c.start + 1.5); };
+    const su = el('textarea', { value: c.sub }); su.oninput = () => { c.sub = su.value; seek(c.start + 1.8); };
+    const im = el('select'); Object.keys(SLOT_DEFS).forEach(k => im.append(el('option', { value: k, textContent: SLOT_DEFS[k][0], selected: k === c.img }))); im.onchange = () => { c.img = im.value; seek(c.start + 1.5); };
+    const kd = el('select'); [['img', 'ছবি'], ['map', 'অ্যানিমেটেড মানচিত্র'], ['follow', 'ফলো / সোশ্যাল কার্ড']].forEach(([v, l]) => kd.append(el('option', { value: v, textContent: l, selected: c.kind === v }))); kd.onchange = () => { c.kind = kd.value; seek(c.start + 1.5); };
+    const wt = el('input', { type: 'number', min: .3, max: 5, step: .1, value: c.w || 1 }); wt.onchange = () => { c.w = clamp(+wt.value || 1, .3, 5); refresh(); renderTab(); };
+    b.append(el('h3', { textContent: `কার্ড ${bn(i + 1)} (${fmt(c.start)}, ${c.d.toFixed(1)}s)` }),
+      el('div', { className: 'row' }, el('label', { textContent: 'শিরোনাম' }), el('div', { className: 'grow' }, ti)),
+      el('div', { className: 'row' }, el('label', { textContent: 'সাবটাইটেল' }), el('div', { className: 'grow' }, su)),
+      el('div', { className: 'row' }, el('label', { textContent: 'ছবি' }), el('div', { className: 'grow' }, im), el('div', { className: 'grow' }, kd), el('label', { textContent: 'সময়ের ওজন' }), wt));
+  });
+}
+function loadImage(key, src, revoke) {
+  const im = new Image(); if (!revoke) im.crossOrigin = 'anonymous';
+  im.onload = () => { images[key].src = im; images[key].custom = true; toast(`✔ "${SLOT_DEFS[key][0]}" ছবি যুক্ত হয়েছে`); draw(curT); if (curTab === 'images') renderTab(); };
+  im.onerror = () => toast('⚠ ছবি লোড হয়নি। ফাইল আপলোড করুন, অথবা CORS-সমর্থিত লিংক (যেমন upload.wikimedia.org) ব্যবহার করুন।');
+  im.src = src;
+}
+function tabImages(b) {
+  b.append(el('h3', { textContent: 'ছবি বদলান / আপলোড' }), el('p', { className: 'small', textContent: 'পেজ খোলার সময় এডিটর নিজেই Wikimedia Commons থেকে ছবি খুঁজে বসায়। চাইলে নিজের ছবি আপলোড বা লিংক দিন; ক্রেডিট লিখলে ছবির কোণে দেখাবে। প্রকৃত ব্যক্তির মুখ AI দিয়ে বানাবেন না।' }));
+  const ab = el('button', { className: 'primary', textContent: '🔎 সব ছবি অটো সংগ্রহ (Wikimedia Commons)' }); ab.onclick = () => autoAll();
+  b.append(el('div', { className: 'row' }, ab), el('p', { className: 'small', textContent: 'ক্রেডিট ও লাইসেন্স নিজে থেকে বসে। প্রকাশের আগে প্রতিটি ছবির লাইসেন্স Commons পাতায় মিলিয়ে নিন; ভুল ছবি এলে "পরের ছবি" চাপুন বা নিজের ছবি আপলোড করুন।' }));
+  const g = el('div', { className: 'grid' });
+  Object.keys(SLOT_DEFS).forEach(k => {
+    const slot = images[k]; const prev = document.createElement('canvas'); prev.width = prev.height = 200; const pg = prev.getContext('2d'); const s = slot.src; pg.drawImage(s, 0, 0, s.naturalWidth || s.width, s.naturalHeight || s.height, 0, 0, 200, 200);
+    const file = el('input', { type: 'file', accept: 'image/*' }); file.onchange = () => { if (file.files[0]) { loadImage(k, URL.createObjectURL(file.files[0]), true); } };
+    const url = el('input', { type: 'text', placeholder: 'ছবির লিংক (https://…)' }); const ub = el('button', { textContent: 'লিংক থেকে' }); ub.onclick = () => url.value && loadImage(k, url.value.trim());
+    const cr = el('input', { type: 'text', placeholder: 'ক্রেডিট: যেমন Wikimedia Commons / CC BY-SA', value: slot.credit }); cr.oninput = () => { slot.credit = cr.value; draw(curT); };
+    const nx = el('button', { textContent: '🔎 পরের ছবি' }); nx.onclick = async () => { nx.disabled = true; toast('খোঁজা হচ্ছে…'); const ok = await autoFill(k, true); toast(ok ? '✔ ছবি বদলেছে' : '⚠ ছবি পাওয়া যায়নি'); renderTab(); };
+    const rs = el('button', { textContent: 'রিসেট' }); rs.onclick = () => { slot.src = makePlaceholder(k); slot.custom = false; slot.auto = false; slot.credit = ''; draw(curT); renderTab(); };
+    g.append(el('div', { className: 'slot' }, prev, el('div', { className: 'nm', textContent: SLOT_DEFS[k][0] }), el('span', { className: 'chip ' + (slot.custom || SLOT_DEFS[k][3] ? '' : 'warn'), textContent: slot.auto ? 'Commons (অটো)' : slot.custom ? 'আপলোডকৃত' : (SLOT_DEFS[k][3] ? 'বিল্ট-ইন' : 'প্লেসহোল্ডার') }), url, cr, el('div', { className: 'bt' }, el('label', { className: 'fbtn' }, file, document.createTextNode('📁 আপলোড')), ub, ...(COMMONS_Q[k] ? [nx] : []), rs)));
+  });
+  b.append(g);
+}
+function audioRow(label, onFile, name, onClear) {
+  const f = el('input', { type: 'file', accept: 'audio/*' }); f.onchange = async () => { if (!f.files[0]) return; toast('অডিও ডিকোড হচ্ছে…'); try { await onFile(f.files[0]); toast('✔ অডিও যুক্ত হয়েছে'); renderTab(); } catch (e) { toast('⚠ অডিও পড়া যায়নি'); } };
+  const cl = el('button', { textContent: 'মুছুন' }); cl.onclick = () => { onClear(); renderTab(); };
+  return el('div', { className: 'row' }, el('label', { textContent: label }), el('label', { className: 'fbtn' }, f, document.createTextNode('🎙 ফাইল')), el('span', { className: 'small', textContent: name || 'কিছু নেই' }), cl);
+}
+function scriptText() {
+  let s = 'বাংলাদেশ ডকুমেন্টারি — ভয়েসওভার স্ক্রিপ্ট ও টাইমিং\n\n';
+  state.scenes.forEach((sc, i) => { s += `দৃশ্য ${bn(i + 1)} — ${sc.name} [${fmt(sc.start)} – ${fmt(sc.start + sc.dur)}]\n`; sc.cards.forEach(c => { s += `  ${fmt(c.start)}  ${c.title}${c.sub ? ' — ' + c.sub : ''}\n`; }); if (sc.note) s += `  (পর্দার নোট: ${sc.note})\n`; s += '\n'; });
+  return s;
+}
+function fitToVoice() {
+  const sc = state.scenes, voiced = sc.filter(s => s.voice);
+  if (!voiced.length) { toast('⚠ আগে অন্তত একটি দৃশ্যে ভয়েস যুক্ত করুন'); return; }
+  voiced.forEach(s => { s.dur = Math.max(3, Math.ceil(s.voice.duration + .5)); });
+  const un = sc.filter(s => !s.voice), used = voiced.reduce((a, s) => a + s.dur, 0), rest = TARGET - used;
+  if (un.length) { const cur = un.reduce((a, s) => a + s.dur, 0); un.forEach(s => { s.dur = Math.max(3, Math.round(s.dur * rest / cur)); }); }
+  let diff = TARGET - sc.reduce((a, s) => a + s.dur, 0); const adj = (un.length ? un : sc).slice(-1)[0]; adj.dur = Math.max(3, adj.dur + diff);
+  refresh(); const tot = Math.round(state.total); toast(tot === TARGET ? '✔ ভয়েস অনুযায়ী সময় মিলেছে — মোট ১ মিনিট ৪৫ সেকেন্ড' : `⚠ মোট ${bn(tot)} সেকেন্ড হয়েছে — ভয়েস ১০৫ সেকেন্ডের চেয়ে বেশি; \"দৃশ্য\" ট্যাবে দেখুন`); renderTab();
+}
+function tabAudio(b) {
+  b.append(el('h3', { textContent: 'দৃশ্যভিত্তিক ভয়েসওভার (আপনার নিজের কণ্ঠ)' }), el('p', { className: 'small', textContent: 'প্রতিটি দৃশ্যের জন্য আলাদা অডিও দিন; সেটি ওই দৃশ্যের শুরুর সময়ে বাজবে। AI ভয়েস ব্যবহার করা হয়নি।' }));
+  state.scenes.forEach((sc, i) => b.append(audioRow(`${bn(i + 1)}. ${sc.name}`, async f => { sc.voice = await decode(f); sc.voiceName = f.name + ` (${sc.voice.duration.toFixed(1)}s)`; if (sc.voice.duration > sc.dur + .2) toast(`⚠ ভয়েস ${sc.voice.duration.toFixed(1)}s, দৃশ্য ${sc.dur}s — দৃশ্যের সময় বাড়ান`); }, sc.voiceName, () => { sc.voice = null; sc.voiceName = ''; })));
+  const fb = el('button', { className: 'primary', textContent: '⏱ ভয়েস অনুযায়ী সময় মিলান (১:৪৫)' }); fb.onclick = fitToVoice;
+  b.append(el('div', { className: 'row' }, fb), el('p', { className: 'small', textContent: 'ভয়েস যুক্ত দৃশ্যগুলোর সময় ভয়েসের দৈর্ঘ্য অনুযায়ী বসবে; বাকি দৃশ্যের সময় সমন্বয় করে মোট ঠিক ১০৫ সেকেন্ড রাখা হবে।' }));
+  b.append(el('h3', { textContent: 'ব্যাকগ্রাউন্ড মিউজিক' }));
+  b.append(audioRow('মিউজিক', async f => { state.music = await decode(f); state.musicName = f.name; }, state.musicName, () => { state.music = null; state.musicName = ''; }));
+  const mo = el('input', { type: 'checkbox', checked: state.anim.musicOn }); mo.onchange = () => state.anim.musicOn = mo.checked;
+  const mv = el('input', { type: 'range', min: 0, max: 1, step: .05, value: state.anim.musicVol }); mv.oninput = () => state.anim.musicVol = +mv.value;
+  const vv = el('input', { type: 'range', min: 0, max: 1.5, step: .05, value: state.anim.voiceVol }); vv.oninput = () => state.anim.voiceVol = +vv.value;
+  b.append(el('div', { className: 'row' }, el('label', { textContent: 'মিউজিক চালু' }), mo), el('div', { className: 'row' }, el('label', { textContent: 'মিউজিক ভলিউম' }), mv), el('div', { className: 'row' }, el('label', { textContent: 'ভয়েস ভলিউম' }), vv));
+  b.append(el('h3', { textContent: 'ন্যারেশন টাইমিং' }));
+  const tb = el('table'); tb.append(el('tr', {}, el('th', { textContent: 'সময়' }), el('th', { textContent: 'দৃশ্য / কার্ড' })));
+  state.scenes.forEach((sc, i) => { tb.append(el('tr', {}, el('td', { textContent: `${fmt(sc.start)}–${fmt(sc.start + sc.dur)}` }), el('td', {}, el('b', { textContent: `দৃশ্য ${bn(i + 1)}: ${sc.name}` })))); sc.cards.forEach(c => tb.append(el('tr', {}, el('td', { className: 'small', textContent: fmt(c.start) }), el('td', { className: 'small', textContent: `${c.title}${c.sub ? ' — ' + c.sub : ''}` })))); });
+  const dl = el('button', { textContent: '⬇ স্ক্রিপ্ট (.txt) ডাউনলোড' }); dl.onclick = () => save(new Blob([scriptText()], { type: 'text/plain;charset=utf-8' }), 'narration-script.txt');
+  b.append(tb, el('div', { className: 'row' }, dl));
+}
+function tabAnim(b) {
+  const A = state.anim; b.append(el('h3', { textContent: 'অ্যানিমেশন নিয়ন্ত্রণ' }));
+  [['zoom', '3D জুম / ক্যামেরা মুভমেন্ট', 0, 2], ['parallax', 'প্যারালাক্স', 0, 2], ['particles', 'পার্টিকল', 0, 1.5], ['light', 'আলোর ইফেক্ট', 0, 2]].forEach(([k, l, mn, mx]) => {
+    const r = el('input', { type: 'range', min: mn, max: mx, step: .05, value: A[k] }); r.oninput = () => { A[k] = +r.value; draw(curT); }; b.append(el('div', { className: 'row' }, el('label', { textContent: l }), r));
+  });
+  [['subs', 'বাংলা সাবটাইটেল দেখান'], ['fit', 'ছবি ক্রপ ছাড়া (সম্পূর্ণ দেখান)'], ['guides', 'TikTok সেফ-জোন গাইড (এক্সপোর্টে আসবে না)']].forEach(([k, l]) => {
+    const c = el('input', { type: 'checkbox', checked: A[k] }); c.onchange = () => { A[k] = c.checked; draw(curT); }; b.append(el('div', { className: 'row' }, el('label', { textContent: l }), c));
+  });
+}
+function save(blob, name) { const a = el('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+function pickMime() { const c = ['video/mp4;codecs="avc1.640028,mp4a.40.2"', 'video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']; return window.MediaRecorder ? (c.find(m => MediaRecorder.isTypeSupported(m)) || '') : ''; }
+async function runCheck() {
+  const out = []; const ok = (t, s = 'ok') => out.push([s, t]);
+  await document.fonts.load(`700 40px "Noto Sans Bengali"`, 'অআক').catch(() => { });
+  document.fonts.check('700 40px "Noto Sans Bengali"') ? ok('বাংলা ফন্ট (Noto Sans Bengali) লোড হয়েছে') : ok('বাংলা ফন্ট লোড হয়নি — সিস্টেম ফন্ট ব্যবহার হবে; অনলাইনে খুলুন', 'warn');
+  const miss = Object.keys(SLOT_DEFS).filter(k => !images[k].custom && !SLOT_DEFS[k][3]); const used = new Set(state.scenes.flatMap(s => s.cards.filter(c => c.kind === 'img').map(c => c.img)));
+  const missUsed = miss.filter(k => used.has(k)); missUsed.length ? ok(`${bn(missUsed.length)}টি স্লটে এখনো প্লেসহোল্ডার: ${missUsed.map(k => SLOT_DEFS[k][0]).join(', ')}`, 'warn') : ok('সব ব্যবহৃত ছবি যুক্ত আছে');
+  ok('কোনো ভাঙা ছবি নেই (ব্যর্থ লোডে প্লেসহোল্ডার থাকে)');
+  Math.round(state.total) === TARGET ? ok('দৈর্ঘ্য ঠিক ১ মিনিট ৪৫ সেকেন্ড (১০৫ সেকেন্ড)') : ok(`দৈর্ঘ্য ${Math.round(state.total)} সেকেন্ড`, 'bad');
+  ok(`ক্যানভাস ${canvas.width}×${canvas.height} (৯:১৬), ${FPS} FPS`);
+  const m = pickMime(); !m ? ok('এই ব্রাউজারে MediaRecorder নেই — Chrome/Edge/Safari-র নতুন সংস্করণ লাগবে', 'bad') : m.startsWith('video/mp4') ? ok('MP4 (H.264 + AAC) সরাসরি এক্সপোর্ট সমর্থিত') : ok('এই ব্রাউজারে H.264 MP4 রেকর্ডিং নেই; WebM হবে। H.264 MP4 এর জন্য Google Chrome / Edge (নতুন সংস্করণ) ব্যবহার করুন', 'warn');
+  const vc = state.scenes.filter(s => s.voice).length; ok(`ভয়েসওভার: ${bn(vc)}/${bn(state.scenes.length)} দৃশ্যে যুক্ত (ঐচ্ছিক)`, vc ? 'ok' : 'warn');
+  ok('বাংলা বানান: স্বয়ংক্রিয় যাচাই সম্ভব নয় — "লেখা" ট্যাবে নিজে একবার দেখে নিন', 'warn');
+  return out;
+}
+let exportBusy = false;
+function tabExport(b) {
+  b.append(el('h3', { textContent: 'চূড়ান্ত পরীক্ষা' }));
+  const ul = el('ul', { className: 'chk' }); const cb = el('button', { textContent: '✅ কোয়ালিটি চেক চালান' });
+  cb.onclick = async () => { ul.replaceChildren(); (await runCheck()).forEach(([s, t]) => ul.append(el('li', {}, el('span', { className: 'chip ' + (s === 'ok' ? '' : s), textContent: s === 'ok' ? 'ঠিক' : s === 'warn' ? 'দেখুন' : 'সমস্যা' }), document.createTextNode(' ' + t)))); };
+  b.append(cb, ul, el('h3', { textContent: 'MP4 এক্সপোর্ট' }));
+  b.append(el('p', { className: 'small', textContent: 'এক্সপোর্ট রিয়েল-টাইমে ১০৫ সেকেন্ড লাগে। এই সময় অবশ্যই Google Chrome-এ (Claude অ্যাপের ভেতরের প্রিভিউতে নয়) ফাইলটি খুলে রাখুন; স্ক্রিন চালু ও পেজ সামনে রাখুন, অন্য ট্যাব বা অ্যাপে যাবেন না — গেলে ফ্রেম থেমে যায় ও ভিডিও ছোট হয়ে যায়। ফোনে হলে ল্যাপটপ/কম্পিউটারে এক্সপোর্ট করা ভালো। প্রিভিউর অডিও বাজবে না; ফাইলে অডিও থাকবে।' }));
+  const pr = el('div', { className: 'prog' }, el('div', { id: 'expbar' })); const st = el('div', { id: 'expstat', className: 'small' });
+  const eb = el('button', { className: 'primary', textContent: '🎬 MP4 এক্সপোর্ট শুরু', disabled: exportBusy }); eb.onclick = () => exportVideo(eb);
+  b.append(eb, pr, st);
+}
+async function exportVideo(btn) {
+  const mime = pickMime(); if (!mime) { toast('⚠ এই ব্রাউজারে ভিডিও রেকর্ডিং সমর্থিত নয়'); return; }
+  exportBusy = true; btn.disabled = true; pause(); curT = 0; exporting = true; draw(0);
+  try { await document.fonts.load(`700 40px "Noto Sans Bengali"`, 'অআক'); } catch (e) { }
+  ensureCtx(); await actx.resume();
+  const adest = actx.createMediaStreamDestination(); exportDest = adest;
+  const osc = actx.createOscillator(), og = actx.createGain(); og.gain.value = 0; osc.connect(og); og.connect(adest); osc.start();
+  const stream = new MediaStream([...canvas.captureStream(FPS).getVideoTracks(), ...adest.stream.getAudioTracks()]);
+  let rec; try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 12e6, audioBitsPerSecond: 192e3 }); } catch (e) { rec = new MediaRecorder(stream, { mimeType: mime }); }
+  const chunks = []; rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  let aborted = false, wl = null; const vis = () => { if (document.hidden) aborted = true; };
+  document.addEventListener('visibilitychange', vis);
+  try { if (navigator.wakeLock) wl = await navigator.wakeLock.request('screen'); } catch (e) { }
+  const t0 = performance.now();
+  const bar = () => $('#expbar'), stat = () => $('#expstat');
+  const tick = setInterval(() => { if (bar()) bar().style.width = (curT / state.total * 100) + '%'; if (stat()) stat().textContent = `রেন্ডার হচ্ছে… ${fmt(curT)} / ${fmt(state.total)}`; }, 300);
+  const done = new Promise(res => { rec.onstop = res; });
+  rec.start(1000);
+  onEnd = () => { rec.stop(); };
+  toast('এক্সপোর্ট চলছে — ট্যাব খোলা রাখুন…'); await play(); await done;
+  clearInterval(tick); try { osc.stop(); } catch (e) { } exportDest = null; exporting = false; exportBusy = false;
+  document.removeEventListener('visibilitychange', vis); try { wl && wl.release(); } catch (e) { }
+  const secs = (performance.now() - t0) / 1000;
+  if (aborted || secs < state.total - 3) {
+    toast('⚠ এক্সপোর্ট সম্পূর্ণ হয়নি — রেকর্ডিং চলার সময় ট্যাব/অ্যাপ বদলানো বা স্ক্রিন বন্ধ হয়েছিল। ফাইল সেভ করা হয়নি; আবার চেষ্টা করুন এবং পুরো সময় এই পেজ সামনে রাখুন।');
+    if (stat()) stat().textContent = '⚠ ব্যর্থ — আবার এক্সপোর্ট করুন (পেজ সামনে রেখে, স্ক্রিন চালু রেখে)';
+    if (btn.isConnected) btn.disabled = false; draw(0); updateUI(); return;
+  }
+  const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm'; const blob = new Blob(chunks, { type: mime.split(';')[0] });
+  save(blob, `bangladesh-documentary.${ext}`);
+  if (bar()) bar().style.width = '100%'; if (stat()) stat().textContent = `✔ সম্পন্ন (${(blob.size / 1048576).toFixed(1)} MB, ${ext.toUpperCase()})`;
+  toast(ext === 'mp4' ? '✔ MP4 ফাইল ডাউনলোড হয়েছে' : '⚠ WebM তৈরি হয়েছে (MP4 নয়) — Chrome 126+ এ MP4 পাবেন');
+  if (btn.isConnected) btn.disabled = false; draw(0); updateUI();
+}
+
+
+/* ================= Wikimedia Commons থেকে স্বয়ংক্রিয় ছবি সংগ্রহ ================= */
+const COMMONS_Q = {
+  parliament: ['Jatiya Sangsad Bhaban'],
+  nature: ['Bangladesh landscape', 'Bangladesh green paddy field'], people: ['Bangladesh people daily life', 'Bangladesh street life'],
+  price: ['Bangladesh bazaar vegetables', 'Dhaka market'], jobs: ['Bangladesh garment factory workers', 'Bangladesh workers'],
+  economy: ['Dhaka skyline', 'Motijheel Dhaka'], law: ['Supreme Court of Bangladesh', 'Dhaka court building'],
+  padma: ['Padma Bridge', 'Padma Bridge Bangladesh'], metro: ['Dhaka Metro Rail', 'Dhaka MRT Line 6'],
+  tunnel: ['Karnaphuli Tunnel', 'Bangabandhu Sheikh Mujibur Rahman Tunnel'], power: ['Bangladesh power plant', 'Bangladesh electricity transmission tower'],
+  digital: ['Bangladesh mobile banking', 'Bangladesh internet digital'], rural: ['Bangladesh village', 'Bangladesh rural road'],
+  edu: ['Bangladesh school children', 'Bangladesh students'], health: ['Bangladesh community clinic', 'Bangladesh hospital'],
+  ashrayan: ['Ashrayan Project Bangladesh', 'Bangladesh housing homeless'], women: ['Bangladesh women', 'Bangladeshi woman worker'],
+  mujib: ['Sheikh Mujibur Rahman', 'Mujib 1971'], hasina: ['Sheikh Hasina', 'Sheikh Hasina Prime Minister'],
+  history: ['July 2024 Bangladesh protest', 'Bangladesh quota reform movement 2024'], democracy: ['Jatiya Sangsad Bhaban', 'Bangladesh Parliament'],
+  clean: ['Bangladesh Secretariat Dhaka', 'Dhaka government building'], rights: ['Shaheed Minar Dhaka', 'Bangladesh human rights'],
+  prosperity: ['Gulshan Dhaka skyline', 'Dhaka modern buildings'], safe: ['Dhaka city street', 'Bangladesh city'],
+};
+
+const CURATED = {
+  nature: { f: ['Natural view of Village, Bangladesh.jpg', 'Road and nature of beautifull Bangladesh village.jpg'] },
+  people: { f: ['Dhaka street crowds.jpg', 'Street Story of Dhaka 111.jpg', 'Rural Bangladeshi children.jpg'] },
+  price: { f: ['Winter vegetable at Rajganj bazar, Cumilla 08.jpg', 'Vegetable seller at Khilgaon, dhaka 29.jpg', 'An elderly woman selling vegetables at Chanditala bazaar.jpg'] },
+  jobs: { f: ['Garment factory in Bangladesh Women working.jpg', 'Garment Factory Worker Bengaldesh.jpg', 'Working conditions of Garment workers in Bangladesh.jpg'] },
+  economy: { f: ['Dhaka Skyline.jpg', 'Gulshan, Dhaka (26683335975).jpg'] },
+  law: { f: ['Bangladesh Supreme Court Main Building.jpg', 'Illuminated Supreme Court, Dhaka.jpg', 'Bangladesh Supreme Court.jpg'] },
+  padma: { f: ['Padma Bridge 17.jpg', 'Padma Bridge 04.jpg', 'Padma setu.jpg'], c: ['Padma Bridge'] },
+  metro: { f: ['Metro Rail Station at Uttara Center in Dhaka, Bangladesh.jpg', 'Dhaka Metro Rail at Diabari depot 02 (cropped).jpg', 'Uttara Uttor Dhaka Metro Rail Station platform.jpg'] },
+  tunnel: { c: ['Karnaphuli Tunnel'], f: ['Karnaphuli River at night (01).jpg'] },
+  power: { f: ['Electricity pole in Bangladesh.jpg', 'Rooppur Nuclear Power Project, Bangladesh.jpg'] },
+  digital: { f: ['Bangladeshi Teletalk SIM Card (BGD bMobile) 5G Ready.png'] },
+  rural: { f: ['Road and nature of beautifull Bangladesh village.jpg', 'Village house of Bangladesh.jpeg'] },
+  edu: { f: ['Children in rural school.jpg', 'Students International Hope School Bangladesh.jpg', 'Crowd of smiling children in Bangladesh.jpg'] },
+  health: { f: ['Dhaka Shishu (Children) Hospital Bangladesh.jpg', 'Shahbag PG Hospital by Ragib Hasan.jpg', 'Chittagong Medical College and Hospital (5).jpg'] },
+  ashrayan: { f: ['Village house of Bangladesh.jpeg', 'The Last House of Bangladesh, Sylhet (01).jpg'] },
+  women: { f: ['Village Girl of Bangladesh.jpg', 'Garment factory in Bangladesh Women working.jpg'] },
+  history: { f: ['2024 Bangladesh Quota Reform Movement.jpg', '3.Bangladesh quota reform movement 2024.jpg', '4.Bangladesh quota reform movement 2024.jpg', '10.Bangladesh quota reform movement 2024.jpg'] },
+  parliament: { f: ['Sangshad Assembly Hall.jpg', 'Jatiyo Sangshad Bhaban (Roehl).jpg', 'Sangshad 2.jpg'] },
+  democracy: { f: ['Jatiya Sangsad Bhaban, Dhaka, Bangladesh.jpg', 'National Assembly of Bangladesh (07).jpg'] },
+  clean: { f: ['Sangshad inside.jpg', 'National Assembly of Bangladesh (10).jpg'] },
+  rights: { f: ['Central Shaheed Minar Dhaka (8).jpg', 'Central Shaheed Minar Dhaka (4).jpg', 'Shaheed Minar, Dhaka.jpg'] },
+  prosperity: { f: ['Gulshan Avenue, Dhaka (27766703491).jpg', 'Doreen Tower, Gulshan, Dhaka.jpg', 'Dhaka City Gulshan 11.jpg'] },
+  safe: { f: ['Dhaka City Gulshan 11.jpg', 'Dhaka street crowds.jpg'] },
+};
+const cands = {}, candIdx = {};
+const stripTags = s => ((s && s.value) || '').replace(/<[^>]*>/g, '').trim();
+const API = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|mime|size|extmetadata&iiurlwidth=1200&';
+async function apiImages(params, order) {
+  const r = await fetch(API + params); const j = await r.json();
+  let pages = Object.values((j.query || {}).pages || {});
+  if (order) pages.sort((a, b) => order.indexOf((a.title || '').replace(/_/g, ' ')) - order.indexOf((b.title || '').replace(/_/g, ' ')));
+  else pages.sort((a, b) => (a.index || 0) - (b.index || 0));
+  return pages.map(p => {
+    const i = (p.imageinfo || [])[0]; if (!i || !/jpeg|png/.test(i.mime || '') || (i.width || 0) < 600 || !i.thumburl) return null;
+    const m = i.extmetadata || {};
+    return { url: i.thumburl, title: p.title, credit: 'Wikimedia Commons · ' + (stripTags(m.Artist) || 'অজানা').slice(0, 36) + ' · ' + (stripTags(m.LicenseShortName) || 'লাইসেন্স দেখুন') };
+  }).filter(Boolean);
+}
+const commonsSearch = q => apiImages('generator=search&gsrnamespace=6&gsrlimit=12&gsrsearch=' + encodeURIComponent(q + ' filetype:bitmap'));
+async function curatedFor(key) {
+  const c = CURATED[key]; if (!c) return []; const out = [];
+  try {
+    if (c.c) for (const cat of c.c) out.push(...await apiImages('generator=categorymembers&gcmtype=file&gcmlimit=15&gcmtitle=' + encodeURIComponent('Category:' + cat)));
+    if (c.f) out.push(...await apiImages('titles=' + encodeURIComponent(c.f.map(f => 'File:' + f).join('|')), c.f.map(f => 'File:' + f)));
+  } catch (e) { }
+  return out;
+}
+function tryLoad(key, c) {
+  return new Promise(res => {
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { images[key].src = im; images[key].custom = true; images[key].auto = true; images[key].credit = c.credit; res(true); };
+    im.onerror = () => res(false); im.src = c.url;
+  });
+}
+async function autoFill(key, next) {
+  try {
+    if (!cands[key]) { cands[key] = await curatedFor(key); for (const q of (cands[key].length >= 3 ? [] : COMMONS_Q[key] || [])) { cands[key].push(...await commonsSearch(q)); if (cands[key].length >= 6) break; } candIdx[key] = -1; }
+    const list = cands[key]; if (!list.length) return false;
+    for (let n = 0; n < Math.min(4, list.length); n++) {
+      candIdx[key] = (candIdx[key] + 1) % list.length;
+      if (await tryLoad(key, list[candIdx[key]])) { draw(curT); return true; }
+    }
+  } catch (e) { }
+  return false;
+}
+let autoBusy = false;
+async function autoAll() {
+  if (autoBusy) return; autoBusy = true;
+  const keys = Object.keys(COMMONS_Q).filter(k => !images[k].custom); let done = 0, ok = 0;
+  toast(`🔎 Wikimedia Commons থেকে ছবি খোঁজা হচ্ছে… (০/${bn(keys.length)})`);
+  for (let i = 0; i < keys.length; i += 3) {
+    const r = await Promise.all(keys.slice(i, i + 3).map(k => autoFill(k)));
+    r.forEach(x => { done++; if (x) ok++; }); toast(`🔎 ছবি সংগ্রহ: ${bn(done)}/${bn(keys.length)} (পাওয়া গেছে ${bn(ok)})`);
+  }
+  autoBusy = false; toast(ok ? `✔ ${bn(ok)}টি ছবি স্বয়ংক্রিয়ভাবে যুক্ত হয়েছে। "ছবি" ট্যাবে দেখে নিন; ভুল হলে "পরের ছবি" চাপুন।` : '⚠ Wikimedia থেকে ছবি আসেনি। ফাইলটি Google Chrome ব্রাউজারে (অ্যাপের প্রিভিউতে নয়) ইন্টারনেট চালু রেখে খুলুন, তারপর "ছবি" ট্যাবে "সব ছবি অটো সংগ্রহ" চাপুন।');
+  draw(curT); if (curTab === 'images') renderTab();
+}
+
+/* ================= শুরু ================= */
+(async function init() {
+  layout(); buildTimeline(); renderTab();
+  try { await Promise.race([document.fonts.load('800 60px "Noto Sans Bengali"', 'অআক'), new Promise(r => setTimeout(r, 2500))]); } catch (e) { }
+  draw(0); updateUI();
+  curT = 2; draw(2); curT = 0; draw(0);
+  setTimeout(autoAll, 800);
+})();
+})();
+
+</script>
+</body>
+</html>
